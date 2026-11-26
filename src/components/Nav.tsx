@@ -24,6 +24,7 @@ export function Nav() {
   // as a slapped-on label there. Drop the fill and lean on blur + saturation
   // instead, so it reads as glass over the footage rather than a UI chrome.
   const isIndustryPage = pathname === "/industries" || pathname.startsWith("/industries/");
+  const hideIndustries = pathname === "/trades-demo";
 
   return (
     <header
@@ -40,7 +41,7 @@ export function Nav() {
 
         <div className="flex items-center gap-6 sm:gap-8">
           <div className="hidden items-center gap-8 md:flex">
-            <IndustriesMenu />
+            {!hideIndustries && <IndustriesMenu />}
             {links.map((l) => {
               const active = pathname === l.href;
               return (

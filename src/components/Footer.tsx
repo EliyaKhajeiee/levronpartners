@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { site } from "@/lib/site";
 import { industries } from "@/lib/industries";
 import { Wordmark } from "./Wordmark";
@@ -35,6 +38,11 @@ const labelClass = "text-paper/45 text-[0.75rem] font-medium tracking-[0.1em] up
  * page ends on a clear stop instead of trailing off in more small text.
  */
 export function Footer() {
+  const pathname = usePathname();
+  // /trades-demo is an outbound page. Its copy cannot say construction or
+  // general contractor, and the industry row would put both on the page.
+  const showIndustries = pathname !== "/trades-demo";
+
   return (
     <footer className="bg-ink text-paper">
       <div className="mx-auto max-w-[1500px] px-6 py-10 md:px-10">
@@ -50,14 +58,16 @@ export function Footer() {
           </span>
         </div>
 
-        <div className="border-paper/15 flex flex-wrap items-center gap-x-7 gap-y-3 border-b py-8 text-[0.8125rem]">
-          <span className={labelClass}>Industries</span>
-          {industryLinks.map((l) => (
-            <Link key={l.href} href={l.href} className={linkClass}>
-              {l.label}
-            </Link>
-          ))}
-        </div>
+        {showIndustries && (
+          <div className="border-paper/15 flex flex-wrap items-center gap-x-7 gap-y-3 border-b py-8 text-[0.8125rem]">
+            <span className={labelClass}>Industries</span>
+            {industryLinks.map((l) => (
+              <Link key={l.href} href={l.href} className={linkClass}>
+                {l.label}
+              </Link>
+            ))}
+          </div>
+        )}
 
         <div className="flex flex-col gap-6 pt-8 text-[0.8125rem] md:flex-row md:items-center md:justify-between">
           <Link href="/" className="text-[1rem]" aria-label={site.name}>

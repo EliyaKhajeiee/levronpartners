@@ -39,6 +39,7 @@ const links = [
  */
 export function MobileNav() {
   const pathname = usePathname();
+  const hideIndustries = pathname === "/trades-demo";
   const [open, setOpen] = useState(false);
   const [industriesOpen, setIndustriesOpen] = useState(false);
   const mounted = useMounted();
@@ -79,6 +80,7 @@ export function MobileNav() {
       }`}
     >
       <nav className="flex flex-1 flex-col px-6">
+        {!hideIndustries && (
         <div className="border-line border-b">
           <div className="flex items-center justify-between gap-3 py-4">
             <Link
@@ -142,6 +144,7 @@ export function MobileNav() {
             </div>
           )}
         </div>
+        )}
 
         {links.map((l) => (
           <Link
