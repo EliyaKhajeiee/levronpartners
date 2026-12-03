@@ -157,6 +157,7 @@ map finds. The moments operators bring first:
 
 Published on this domain, newest first: ${site.url}/resources
 
+- [The AI race that matters now is open versus closed](${site.url}/resources/open-versus-closed-ai) — December 2, 2026. Amazon released Ergo, its first open weight model. Where it stands against closed models and China's open models, and what that could mean for the price and privacy of the AI tools a business rents.
 - [Business Process Automation for Contractors and Home Services](${site.url}/resources/business-process-automation-for-contractors) — December 1, 2026. What business process automation is, how it differs from RPA, BPM, and AI, which contractor workflows to automate first, and how Levron Partners builds it.
 - [This Week in AI for Contractors and Home Services: OpenAI Will Pay People to Teach Your Business ChatGPT](${site.url}/resources/this-week-in-ai-openai-will-pay-to-teach-chatgpt) — November 23–29, 2026. OpenAI launched OpenWorks to pay local people to teach small businesses ChatGPT, Google set new rules for AI tools in Gmail and Drive, Meta's Muse moved into Instagram DMs, and Nvidia reinstated its CEO.
 - [This Week in AI for Contractors and Home Services: Gemini Can Now Call Your Business](${site.url}/resources/this-week-in-ai-gemini-can-now-call-your-business) — November 16–22, 2026. Gemini can call businesses for its users, Microsoft shared its full account of last week's Microsoft 365 outage and put Office inside Copilot, OpenAI released GPT-6.2 Astra and Sol, Nvidia reported earnings, and Anthropic went public.
