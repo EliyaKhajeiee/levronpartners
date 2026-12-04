@@ -1,8 +1,10 @@
 /**
- * 2026-12-04: Meta Pixel for the /call ad pages only (the rest of this
- * site has no pixel). Needs NEXT_PUBLIC_META_PIXEL_ID set in this
- * project's Vercel env; without it every call here is a no-op (logged in
- * dev). Same pixel ID as levronlabs.com if the ads share an account.
+ * 2026-12-04: Meta Pixel for the whole Partners site. The base code
+ * (init + PageView on every page and route change) is in
+ * components/MetaPixel.tsx, mounted in the root layout. Needs
+ * NEXT_PUBLIC_META_PIXEL_ID in this project's Vercel env; without it
+ * every call here is a no-op (logged in dev). Use the same pixel ID as
+ * levronlabs.com if the ads run from the same ad account.
  */
 type Fbq = (...args: unknown[]) => void;
 declare global {
@@ -13,11 +15,17 @@ declare global {
 
 export const META_PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID ?? "";
 
-function send(kind: "track" | "trackCustom", name: string, props?: Record<string, unknown>) {
+function send(kind: "track" | "trackCustom", name: string, props?: Record<string, unknown>, tries = 0) {
   try {
     if (typeof window === "undefined") return;
     if (META_PIXEL_ID && window.fbq) {
       window.fbq(kind, name, props);
+      return;
+    }
+    // The base code loads afterInteractive, so an event fired on mount can
+    // beat it. Wait for fbq for up to ~5s rather than dropping the event.
+    if (META_PIXEL_ID && tries < 25) {
+      window.setTimeout(() => send(kind, name, props, tries + 1), 200);
       return;
     }
     if (process.env.NODE_ENV === "development") {

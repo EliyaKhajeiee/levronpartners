@@ -86,24 +86,24 @@ function Hero({ headline }: { headline: (typeof HEADLINES)[number] }) {
       <Image src="/photos/industries/civil-excavation-site-work.jpg" alt="" fill priority sizes="100vw" className="object-cover opacity-[0.14]" />
       <div className="absolute inset-0 bg-gradient-to-b from-[#15181b]/60 via-[#15181b]/85 to-[#15181b]" aria-hidden="true" />
       <div className={`relative ${wrap}`}>
-        <div className="flex h-16 items-center sm:h-20">
+        <div className="flex h-14 items-center sm:h-16">
           {/* Not a link: this page has no way out but the CTA. */}
           <Image src="/brand/wordmark-construction.png" alt="Levron Construction" width={962} height={168} priority className="h-6 w-auto brightness-0 invert sm:h-7" />
         </div>
-        <div className="mx-auto max-w-[1000px] pt-2 text-center sm:pt-4">
+        <div className="mx-auto max-w-[1100px] pt-1 text-center sm:pt-2">
           <Eyebrow>For construction business owners</Eyebrow>
-          <h1 className="text-[clamp(2rem,4.4vw,3.6rem)] font-extrabold leading-[1.02] tracking-[-0.035em] text-white [text-wrap:balance]">
+          <h1 className="text-[clamp(2rem,4.1vw,3.4rem)] font-extrabold leading-[1.02] tracking-[-0.035em] text-white [text-wrap:balance]">
             <span className="block">{headline.lead}</span>
             <span className="block text-white/55">{headline.kicker}</span>
           </h1>
           <p className="mx-auto mt-4 max-w-[640px] text-[1.0625rem] leading-relaxed text-white/75 sm:text-lg">{SUBHEAD}</p>
         </div>
-        <div className="mx-auto mt-7 max-w-[640px]">
+        <div className="mx-auto mt-6 max-w-[600px]">
           <CallVideo src={VSL} />
         </div>
-        <div className="mx-auto mt-6 flex max-w-[720px] flex-col items-center text-center">
+        <div className="mx-auto mt-5 flex max-w-[720px] flex-col items-center text-center">
           <BookButton label={`Book your free ${CALL_NAME}`} className="sm:px-8" />
-          <p className="mt-4 text-base font-semibold text-white/70">{UNDER_CTA}</p>
+          <p className="mt-3 text-base font-semibold text-white/70">{UNDER_CTA}</p>
         </div>
       </div>
     </section>

@@ -6,9 +6,11 @@
  * His copy rules, kept here so nobody "improves" them by accident:
  * - Never call us software or a platform. We build custom systems on
  *   their data.
- * - The builder result is "3.5 weeks to under an hour". Don't round it or
- *   swap in another timing figure (the /estimationdemo page and VSL 1 use
- *   different numbers; this page follows the brief).
+ * - The builder result is "3.5 weeks to under 90 minutes". Don't round it
+ *   or swap in another timing figure. (Aristotle's brief said "under an
+ *   hour"; Eliya confirmed 2026-12-04 that under 90 minutes is the true
+ *   figure, which is also what VSL 1 and the levronlabs.com call pages
+ *   say. /estimationdemo still says "2-hour handoff".)
  * - Don't name the client. "A custom home builder" only.
  * - No em dashes in any copy.
  * - Don't promise free fixes. The call finds the opportunity; it doesn't
@@ -23,7 +25,7 @@ export const CALL_NAME = "Business Automation Opportunity Call";
  */
 export const HEADLINES = [
   { lead: "Your bids shouldn’t take weeks.", kicker: "Neither should your back office." },
-  { lead: "One builder went from 3.5 weeks to bid", kicker: "to under an hour." },
+  { lead: "One builder went from 3.5 weeks to bid", kicker: "to under 90 minutes." },
   { lead: "You started a construction company,", kicker: "not a paperwork company." },
   { lead: "Take on more jobs", kicker: "without hiring another estimator." },
 ] as const;
@@ -43,7 +45,7 @@ export const PAINS = [
 ] as const;
 
 export const PROOF_CASE =
-  "A custom home builder’s plan-set-to-bid process went from 3.5 weeks to under an hour. Hands-off. It frees up room for at least one more project a year.";
+  "A custom home builder’s plan-set-to-bid process went from 3.5 weeks to under 90 minutes. Hands-off. It frees up room for at least one more project a year.";
 
 export const STATS = [
   { value: "100+", label: "engagements" },

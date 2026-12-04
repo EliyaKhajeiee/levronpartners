@@ -7,6 +7,7 @@ import { organizationSchema } from "@/lib/schema";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { JsonLd } from "@/components/JsonLd";
+import { MetaPixel } from "@/components/MetaPixel";
 
 const body = Figtree({
   variable: "--font-body",
@@ -53,6 +54,7 @@ export default function RootLayout({
       </head>
       <body className="bg-paper text-ink flex min-h-full flex-col">
         <JsonLd data={organizationSchema()} />
+        <MetaPixel />
         <Nav />
         {children}
         <Footer />

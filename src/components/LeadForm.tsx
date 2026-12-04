@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { site } from "@/lib/site";
+import { trackMeta } from "@/lib/metaPixel";
 
 type Status = "idle" | "sending" | "sent" | "error";
 
@@ -45,6 +46,7 @@ export function LeadForm() {
         return;
       }
 
+      trackMeta("Lead", { content_category: "contact" });
       setStatus("sent");
       form.reset();
     } catch {
