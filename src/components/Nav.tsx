@@ -19,6 +19,8 @@ const links = [
 export function Nav() {
   const pathname = usePathname();
   const brand = navBrandForPath(pathname);
+  // 2026-12-04: /call/* are Meta ad pages with no way out but the CTA.
+  if (pathname.startsWith("/call/")) return null;
   // Industry pages open on a full-bleed video/image hero, so the header
   // sits on top of moving imagery instead of flat paper — a solid bar reads
   // as a slapped-on label there. Drop the fill and lean on blur + saturation

@@ -39,6 +39,8 @@ const labelClass = "text-paper/45 text-[0.75rem] font-medium tracking-[0.1em] up
  */
 export function Footer() {
   const pathname = usePathname();
+  // 2026-12-04: /call/* are Meta ad pages with no way out but the CTA.
+  if (pathname.startsWith("/call/")) return null;
   // /trades-demo is an outbound page. Its copy cannot say construction or
   // general contractor, and the industry row would put both on the page.
   const showIndustries = pathname !== "/trades-demo";

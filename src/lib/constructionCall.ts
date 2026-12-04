@@ -1,0 +1,88 @@
+/**
+ * Copy for /call/construction, the construction owners funnel (Meta ad ->
+ * this page -> VSL -> book the free call). Source: Aristotle's "Funnel 4
+ * construction Site copy" brief, 2026-12-04.
+ *
+ * His copy rules, kept here so nobody "improves" them by accident:
+ * - Never call us software or a platform. We build custom systems on
+ *   their data.
+ * - The builder result is "3.5 weeks to under an hour". Don't round it or
+ *   swap in another timing figure (the /estimationdemo page and VSL 1 use
+ *   different numbers; this page follows the brief).
+ * - Don't name the client. "A custom home builder" only.
+ * - No em dashes in any copy.
+ * - Don't promise free fixes. The call finds the opportunity; it doesn't
+ *   solve it.
+ */
+
+export const CALL_NAME = "Business Automation Opportunity Call";
+
+/**
+ * Headline A/B variants from the brief. The page picks one with ?h=1..4
+ * (default 1), so each ad set can point at its own headline.
+ */
+export const HEADLINES = [
+  { lead: "Your bids shouldn’t take weeks.", kicker: "Neither should your back office." },
+  { lead: "One builder went from 3.5 weeks to bid", kicker: "to under an hour." },
+  { lead: "You started a construction company,", kicker: "not a paperwork company." },
+  { lead: "Take on more jobs", kicker: "without hiring another estimator." },
+] as const;
+
+export const SUBHEAD =
+  "We build custom AI systems on your company’s own data, starting where the payoff is biggest, so you can take on more work without hiring more people.";
+
+export const UNDER_CTA = "30 minutes. Both founders on the call. 5 spots a week.";
+
+export const PAINS = [
+  "Plan sets sitting for weeks before a bid goes out",
+  "You’re doing takeoffs and estimates at night because nobody else can",
+  "Pricing lives in old spreadsheets and your head",
+  "Invoices, change orders and follow-ups slipping through the cracks",
+  "Hiring an estimator or PM costs more than you can justify right now",
+  "You’ve tried software. It didn’t fit how you actually run jobs.",
+] as const;
+
+export const PROOF_CASE =
+  "A custom home builder’s plan-set-to-bid process went from 3.5 weeks to under an hour. Hands-off. It frees up room for at least one more project a year.";
+
+export const STATS = [
+  { value: "100+", label: "engagements" },
+  { value: "30,000+", label: "hours saved for clients" },
+] as const;
+
+export const STEPS = [
+  { title: "Free call", body: "Bring your 3 most-dreaded, time-eating tasks." },
+  { title: "We find the #1 thing", body: "The one thing to automate first, and what it’s worth to you." },
+  { title: "We build it on your data", body: "In fixed-price phases. Each phase works on its own." },
+] as const;
+
+export const OFFER_POINTS = [
+  "30 minutes, with both founders",
+  "Bring your 3 biggest time-eaters",
+  "Leave knowing your #1 automatable problem and its estimated return",
+  "Normally $150. Free for now, capped at 5 calls a week.",
+] as const;
+
+export const FAQ = [
+  { q: "Is this software I have to learn?", a: "No. We build around how you already work." },
+  {
+    q: "What about my data?",
+    a: "NDA first, private US-based infrastructure, and your data is never used to train AI. It stays your IP.",
+  },
+  { q: "What does a build cost?", a: "Fixed-price phases, never hourly. We scope it after the call." },
+  { q: "Do I need to be \"techy\"?", a: "No. Most of our clients aren’t." },
+  { q: "What if it doesn’t work?", a: "Every phase is guaranteed against the agreed spec." },
+] as const;
+
+/** Trade dropdown from the brief; feeds the lead so we can see which segment converts. */
+export const TRADES = ["General contractor", "Civil / excavation", "Custom builder / design-build", "Other"] as const;
+
+/** Days ahead a call can be booked (weekdays only). */
+export const MAX_DAYS_OUT = 7;
+
+/**
+ * The construction VSL isn't recorded yet. Drop the file at
+ * public/call/construction.mp4 (+ construction-poster.jpg) and set this to
+ * "/call/construction"; the page swaps the holding frame for the player.
+ */
+export const VSL: string | null = null;

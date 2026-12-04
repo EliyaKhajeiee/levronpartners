@@ -590,3 +590,51 @@ body:has(#print-shell) > footer {
     margin: 0.5in;
   }
 }
+
+/* ---------------- Construction call funnel ----------------
+   2026-12-04: /call/construction is a Meta ad page (Aristotle's funnel 4
+   brief): no nav, no footer, no links out, dark job-site palette with one
+   strong accent used only for calls to action. Nav and Footer return
+   null on /call/*; #call-shell darkens the body behind the page. */
+
+body:has(#call-shell) {
+  background: #15181b;
+}
+
+#call-shell {
+  --cta: #f28a1e; /* safety orange: CTAs only */
+  --cta-hover: #ff9d38;
+  background: #15181b;
+  color: #f4f1ea;
+}
+
+.cta-btn {
+  display: inline-flex;
+  min-height: 3.5rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  border-radius: 0.875rem;
+  background: var(--cta);
+  padding: 0 1.75rem;
+  font-size: 1.0625rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: #15181b;
+  text-align: center;
+  box-shadow: 0 10px 30px -12px color-mix(in srgb, var(--cta) 70%, transparent);
+  transition: background-color 0.2s, transform 0.2s var(--ease-out-expo);
+}
+
+.cta-btn:hover {
+  background: var(--cta-hover);
+}
+
+.cta-btn:active {
+  transform: translateY(1px);
+}
+
+.cta-btn:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
