@@ -263,7 +263,7 @@ export function CallBookingForm({ headline }: { headline: string }) {
 
           {error && <p className="text-base font-semibold text-[#ff8a7a]" role="alert">{error}</p>}
 
-          <button type="button" onClick={book} disabled={!slot || submitting} className="cta-btn w-full disabled:opacity-50">
+          <button type="button" onClick={book} disabled={!slot || submitting} className="cta-btn w-full disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-white/50">
             {submitting ? "Booking..." : slot ? `Book ${dayLabel(days[dayIdx])} · ${slot.label}` : "Pick a time"}
           </button>
         </div>

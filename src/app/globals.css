@@ -602,8 +602,11 @@ body:has(#call-shell) {
 }
 
 #call-shell {
-  --cta: #f28a1e; /* safety orange: CTAs only */
-  --cta-hover: #ff9d38;
+  /* Copper, from the brand's Foundry (#c0703b), lifted a touch for the dark
+     ground. Was safety orange #f28a1e until 2026-12-04 ("make the orange a
+     little nicer"). Dark text on it: 4.9:1. CTAs only. */
+  --cta: #c8783f;
+  --cta-hover: #d68a52;
   background: #15181b;
   color: #f4f1ea;
 }
@@ -614,15 +617,13 @@ body:has(#call-shell) {
   align-items: center;
   justify-content: center;
   gap: 0.6rem;
-  border-radius: 0.875rem;
+  border-radius: 0.625rem;
   background: var(--cta);
   padding: 0 1.75rem;
   font-size: 1.0625rem;
-  font-weight: 800;
-  letter-spacing: -0.01em;
+  font-weight: 700;
   color: #15181b;
   text-align: center;
-  box-shadow: 0 10px 30px -12px color-mix(in srgb, var(--cta) 70%, transparent);
   transition: background-color 0.2s, transform 0.2s var(--ease-out-expo);
 }
 
