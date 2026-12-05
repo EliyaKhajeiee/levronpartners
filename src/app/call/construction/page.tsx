@@ -239,11 +239,11 @@ function Founders() {
             &ldquo;My dad was a handyman. Roofs, gutters, electrical, painting. I grew up riding along to job sites. The people who
             build this country deserve the same technology the big companies get. That&rsquo;s why we started Levron.&rdquo;
           </blockquote>
-          <p className="mt-5 text-base font-semibold text-white/70">Aristotle Taylor, CEO &amp; Co-Founder</p>
+          <p className="mt-5 text-base font-semibold text-white/70">Aristotle Taylor, CEO &amp; Co-Founder · Stanford Engineering</p>
           <div className="mt-8 flex items-center gap-4 border-t border-white/10 pt-6">
             <Image src="/photos/team/eliya-khajeie.jpg" alt="Eliya Khajeie" width={56} height={56} className="h-14 w-14 shrink-0 rounded-full object-cover" />
             <p className="text-base leading-relaxed text-white/75">
-              Eliya Khajeie, CTO, builds the systems. Both founders join every call.
+              Eliya Khajeie, CTO (UC Irvine, Master&rsquo;s in AI/ML), builds the systems. Both founders join every call.
             </p>
           </div>
         </div>
