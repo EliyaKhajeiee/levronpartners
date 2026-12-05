@@ -73,10 +73,26 @@ const wrap = "mx-auto w-full max-w-[1120px] px-5 sm:px-8";
 const h2 = "text-[clamp(1.85rem,3.6vw,2.85rem)] font-extrabold leading-[1.06] tracking-[-0.03em] text-white";
 const section = "border-t border-white/10 py-16 sm:py-24";
 
-function BookButton({ label = "Book your free call", className = "" }: { label?: string; className?: string }) {
+function BookButton({
+  label = "Book your free call",
+  shortLabel,
+  className = "",
+}: {
+  label?: string;
+  /** Shown on phones instead of `label` when the long one would wrap. */
+  shortLabel?: string;
+  className?: string;
+}) {
   return (
     <a href="#book" className={`cta-btn w-full sm:w-auto ${className}`}>
-      {label}
+      {shortLabel ? (
+        <>
+          <span className="sm:hidden">{shortLabel}</span>
+          <span className="hidden sm:inline">{label}</span>
+        </>
+      ) : (
+        label
+      )}
     </a>
   );
 }
@@ -104,7 +120,7 @@ function Hero({ headline }: { headline: (typeof HEADLINES)[number] }) {
           <CallVideo src={VSL} />
         </div>
         <div className="mx-auto mt-5 flex max-w-[720px] flex-col items-center text-center">
-          <BookButton label={`Book your free ${CALL_NAME}`} className="sm:px-8" />
+          <BookButton label={`Book your free ${CALL_NAME}`} shortLabel="Book my free call" className="sm:px-8" />
           <p className="mt-3 text-base font-semibold text-white/70">{UNDER_CTA}</p>
         </div>
       </div>
@@ -215,7 +231,7 @@ function Founders() {
   return (
     <section className={section}>
       <div className={`${wrap} grid min-w-0 grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16`}>
-        <div className="relative mx-auto aspect-[4/5] w-full max-w-[380px] min-w-0 overflow-hidden rounded-2xl">
+        <div className="relative mx-auto aspect-[4/5] w-full max-w-[240px] min-w-0 overflow-hidden rounded-2xl sm:max-w-[380px]">
           <Image src="/photos/team/aristotle-taylor.jpg" alt="Aristotle Taylor" fill sizes="380px" className="object-cover" />
         </div>
         <div className="min-w-0">
