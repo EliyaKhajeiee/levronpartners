@@ -88,3 +88,18 @@ export const MAX_DAYS_OUT = 7;
  * "/call/construction"; the page swaps the holding frame for the player.
  */
 export const VSL: string | null = null;
+
+/**
+ * Phone is required on the booking form (Eliya, 2026-12-05). A light
+ * sanity check, the same on the page and in /api/call: 10 to 15 digits,
+ * not one digit repeated (0000000000) and not a straight run
+ * (1234567890). It can't prove a number is real; only a text code can.
+ */
+export function looksLikePhone(raw: string): boolean {
+  const digits = raw.replace(/\D/g, "");
+  if (digits.length < 10 || digits.length > 15) return false;
+  const local = digits.length === 11 && digits.startsWith("1") ? digits.slice(1) : digits;
+  if (new Set(local).size <= 2) return false;
+  if ("01234567890".includes(local) || "09876543210".includes(local)) return false;
+  return true;
+}

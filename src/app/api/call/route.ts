@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { site } from "@/lib/site";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
-import { CALL_NAME, TRADES } from "@/lib/constructionCall";
+import { CALL_NAME, TRADES, looksLikePhone } from "@/lib/constructionCall";
 
 export const runtime = "nodejs";
 
@@ -67,6 +67,12 @@ export async function POST(request: Request) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return NextResponse.json({ error: "That email address doesn't look right." }, { status: 400 });
   }
+  if (!phone) {
+    return NextResponse.json({ error: "Please enter your phone number." }, { status: 400 });
+  }
+  if (!looksLikePhone(phone)) {
+    return NextResponse.json({ error: "That phone number doesn't look right." }, { status: 400 });
+  }
   if (!(TRADES as readonly string[]).includes(trade)) {
     return NextResponse.json({ error: "Pick your trade." }, { status: 400 });
   }
@@ -95,7 +101,7 @@ export async function POST(request: Request) {
     `Funnel: /call/construction (${CALL_NAME})`,
     stage === "booked" ? `Requested time: ${whenEt} (visitor timezone: ${timezone || "unknown"})` : "Status: started booking, no time picked yet",
     `Name: ${name}`,
-    phone ? `Phone: ${phone}` : null,
+    `Phone: ${phone}`,
     `Trade: ${trade}`,
     headline ? `Headline variant: ${headline}` : null,
     utm ? `UTM: ${utm}` : null,

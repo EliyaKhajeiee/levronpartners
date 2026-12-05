@@ -4,11 +4,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { getAvailableDates, generateSlotsForDate, type TimeSlot } from "@/lib/assessment/slots";
 import { MAX_DAYS_OUT, TRADES } from "@/lib/constructionCall";
 import { readUtm, trackMeta } from "@/lib/metaPixel";
+import { looksLikePhone } from "@/lib/constructionCall";
 
 /**
  * 2026-12-04: booking for /call/construction. Step 1 = the brief's fields
  * (name, company, trade, the task they hate most) plus email and an
- * optional phone; finishing it saves a "started" lead so a drop-off at the
+ * phone (required since 2026-12-05); finishing it saves a "started" lead so a drop-off at the
  * time pick isn't lost. Step 2 = a weekday and an on-the-hour time, at most
  * MAX_DAYS_OUT days out. Posts to /api/call, which emails the founders and
  * the visitor. Request-then-confirm: no calendar is booked automatically.
@@ -75,7 +76,8 @@ export function CallBookingForm({ headline }: { headline: string }) {
     e.preventDefault();
     if (!name.trim()) return setError("Please enter your name.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setError("Please enter a valid email address.");
-    if (phone.trim() && phone.replace(/\D/g, "").length < 10) return setError("That phone number doesn't look right.");
+    if (!phone.trim()) return setError("Please enter your phone number.");
+    if (!looksLikePhone(phone)) return setError("That phone number doesn't look right.");
     if (!company.trim()) return setError("Please enter your company name.");
     if (!trade) return setError("Pick your trade.");
     if (!hatedTask.trim()) return setError("Tell us the task you hate most. That's where the call starts.");
@@ -169,9 +171,9 @@ export function CallBookingForm({ headline }: { headline: string }) {
             </div>
             <div>
               <label htmlFor="cb-phone" className={label}>
-                Phone <span className="font-normal text-white/50">(optional)</span>
+                Phone
               </label>
-              <input id="cb-phone" type="tel" inputMode="tel" className={field} value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" />
+              <input id="cb-phone" type="tel" inputMode="tel" required aria-required="true" className={field} value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" />
             </div>
           </div>
 
