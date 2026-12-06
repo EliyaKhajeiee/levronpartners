@@ -14,10 +14,22 @@ import { looksLikePhone } from "@/lib/constructionCall";
  *   2. the task they hate most
  *   3. email + phone (phone required since 2026-12-05); finishing this
  *      saves a "started" lead so a drop-off at the time pick isn't lost
- *   4. a weekday and an on-the-hour time, at most MAX_DAYS_OUT days out. Posts to /api/call, which emails the founders and
+ *   4. a day and an on-the-hour time, at most MAX_DAYS_OUT days out. Posts to /api/call, which emails the founders and
  * the visitor. Request-then-confirm: no calendar is booked automatically.
  */
 type Phase = "about" | "task" | "contact" | "pick" | "done";
+
+/**
+ * 2026-12-06 (Eliya): weekends are bookable; Wednesdays from 2pm Eastern
+ * are not (2pm ET also covers 2pm Pacific). Same rule as the levronlabs.com
+ * /call pages. (Those also hide busy times from the founders' Google
+ * Calendars; this repo has no calendar connection yet.)
+ */
+const ET_PARTS = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", hourCycle: "h23" });
+function blockedByRule(iso: string): boolean {
+  const parts = Object.fromEntries(ET_PARTS.formatToParts(new Date(iso)).map((p) => [p.type, p.value]));
+  return parts.weekday === "Wed" && Number(parts.hour) >= 14;
+}
 
 const STEP: Record<Exclude<Phase, "done">, { n: number; label: string; back?: Phase }> = {
   about: { n: 1, label: "About you" },
@@ -51,11 +63,11 @@ export function CallBookingForm({ headline }: { headline: string }) {
 
   const days = useMemo(() => {
     const limit = now + MAX_DAYS_OUT * 86_400_000;
-    return getAvailableDates().filter((d) => d.getTime() <= limit);
+    return getAvailableDates(true).filter((d) => d.getTime() <= limit);
   }, [now]);
   const [dayIdx, setDayIdx] = useState(0);
   const slots = useMemo<TimeSlot[]>(
-    () => (days[dayIdx] ? generateSlotsForDate(days[dayIdx]).filter((s) => new Date(s.iso).getUTCMinutes() === 0) : []),
+    () => (days[dayIdx] ? generateSlotsForDate(days[dayIdx]).filter((s) => new Date(s.iso).getUTCMinutes() === 0 && !blockedByRule(s.iso)) : []),
     [days, dayIdx],
   );
   const [slot, setSlot] = useState<TimeSlot | null>(null);
@@ -164,9 +176,8 @@ export function CallBookingForm({ headline }: { headline: string }) {
   return (
     <div ref={topRef} className="scroll-mt-6">
       <div className="mb-6 flex items-center justify-between gap-4">
-        <p className="text-sm font-semibold text-white/70">
-          Step {step.n} of 4 · {step.label}
-        </p>
+        {/* 2026-12-06 (Eliya): no "Step 2 of 4" and no segmented bar. */}
+        <p className="text-lg font-bold text-white">{step.label}</p>
         {step.back && (
           <button
             type="button"
@@ -179,11 +190,6 @@ export function CallBookingForm({ headline }: { headline: string }) {
             Back
           </button>
         )}
-      </div>
-      <div className="mb-7 grid grid-cols-4 gap-2" aria-hidden="true">
-        {[1, 2, 3, 4].map((n) => (
-          <span key={n} className={`h-1.5 rounded-full ${n <= step.n ? "bg-[var(--cta)]" : "bg-white/15"}`} />
-        ))}
       </div>
 
       {phase === "about" && (

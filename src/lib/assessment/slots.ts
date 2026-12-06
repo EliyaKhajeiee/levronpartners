@@ -41,12 +41,13 @@ function isWeekendInBusinessTz(date: Date): boolean {
 }
 
 /** Tomorrow through +21 days, weekdays only, as midday UTC anchors (avoids DST edge cases at midnight). */
-export function getAvailableDates(): Date[] {
+/** `includeWeekends`: the /call/construction picker books weekends too (2026-12-06); the assessment doesn't. */
+export function getAvailableDates(includeWeekends = false): Date[] {
   const dates: Date[] = [];
   const now = new Date();
   for (let i = 1; i <= DAYS_AHEAD; i++) {
     const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + i, 12));
-    if (!isWeekendInBusinessTz(d)) dates.push(d);
+    if (includeWeekends || !isWeekendInBusinessTz(d)) dates.push(d);
   }
   return dates;
 }
