@@ -4,6 +4,7 @@ import { CallPixel } from "@/components/call/CallPixel";
 import { CallVideo } from "@/components/call/CallVideo";
 import { CallBookingForm } from "@/components/call/CallBookingForm";
 import { CallStickyBar } from "@/components/call/CallStickyBar";
+import { CallAvailability } from "@/components/call/CallAvailability";
 import {
   CALL_NAME,
   FAQ,
@@ -122,6 +123,7 @@ function Hero({ headline }: { headline: (typeof HEADLINES)[number] }) {
         <div className="mx-auto mt-5 flex max-w-[720px] flex-col items-center text-center">
           <BookButton label={`Book your free ${CALL_NAME}`} shortLabel="Book my free call" className="sm:px-8" />
           <p className="mt-3 text-base font-semibold text-white/70">{UNDER_CTA}</p>
+          <CallAvailability className="mt-3 justify-center" />
         </div>
       </div>
     </section>
@@ -149,17 +151,37 @@ function Pains() {
   );
 }
 
+const PARTNER_LOGOS = [
+  { name: "OpenAI Select Partner", src: "/partners/openai.png", h: "h-9 sm:h-11" },
+  { name: "Google Cloud Partner", src: "/partners/google-cloud.png", h: "h-7 sm:h-8" },
+  { name: "Microsoft AI Cloud Partner", src: "/partners/microsoft.png", h: "h-7 sm:h-8" },
+  { name: "Zapier Solution Partner", src: "/partners/zapier.png", h: "h-5 sm:h-6" },
+] as const;
+
 /* [C] PROOF */
 function Proof() {
   return (
     <section className={section}>
       <div className={wrap}>
         <h2 className={h2}>Built for builders. Proven on real jobs.</h2>
+        {/* 2026-12-06 (Dec 5 meeting): partner logos in the open space above
+            the proof. White on the dark page; the originals are dark. */}
+        <div className="mt-8">
+          <p className="text-sm font-semibold text-white/55">Partnered with</p>
+          <ul className="mt-4 flex flex-wrap items-center gap-x-10 gap-y-5">
+            {PARTNER_LOGOS.map((l) => (
+              <li key={l.src}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={l.src} alt={l.name} className={`w-auto opacity-75 brightness-0 invert ${l.h}`} />
+              </li>
+            ))}
+          </ul>
+        </div>
         <div className="mt-10 grid min-w-0 grid-cols-1 overflow-hidden rounded-2xl bg-[#1b1f23] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
           <div className="relative min-h-[240px] min-w-0 sm:min-h-[340px]">
             <Image
               src="/photos/industries/general-contractors-design-build.jpg"
-              alt="A builder at his desk with a plan set"
+              alt="A builder at his desk going over drawings"
               fill
               sizes="(min-width: 1024px) 560px, 100vw"
               className="object-cover"
@@ -175,7 +197,7 @@ function Proof() {
               rel="noopener"
               className="mt-7 inline-flex min-h-12 w-fit items-center gap-2 text-base font-bold text-white underline decoration-white/35 underline-offset-[6px] transition hover:decoration-white"
             >
-              Watch the hands-off pre-con demo
+              Watch the estimating demo
               <span aria-hidden="true">→</span>
             </a>
           </div>
@@ -259,6 +281,7 @@ function Offer({ variant }: { variant: string }) {
       <div className={`${wrap} grid min-w-0 grid-cols-1 gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-14`}>
         <div className="min-w-0">
           <h2 className={h2}>Free {CALL_NAME}</h2>
+          <CallAvailability className="mt-5" />
           <ul className="mt-8 border-t border-white/15">
             {OFFER_POINTS.map((p) => (
               <li key={p} className="border-b border-white/15 py-4 text-[1.0625rem] leading-snug text-white/85">
@@ -306,6 +329,7 @@ function FinalCta() {
           Take on more work without hiring more people.
         </h2>
         <p className="mx-auto mt-4 max-w-[48ch] text-[1.0625rem] leading-relaxed text-white/70">{UNDER_CTA}</p>
+        <CallAvailability className="mt-3 justify-center" />
         <div className="mt-8 flex justify-center">
           <BookButton label="Book my call" />
         </div>

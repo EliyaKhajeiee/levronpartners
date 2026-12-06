@@ -7,21 +7,31 @@ import { readUtm, trackMeta } from "@/lib/metaPixel";
 import { looksLikePhone } from "@/lib/constructionCall";
 
 /**
- * 2026-12-04: booking for /call/construction. Step 1 = the brief's fields
- * (name, company, trade, the task they hate most) plus email and an
- * phone (required since 2026-12-05); finishing it saves a "started" lead so a drop-off at the
- * time pick isn't lost. Step 2 = a weekday and an on-the-hour time, at most
- * MAX_DAYS_OUT days out. Posts to /api/call, which emails the founders and
+ * 2026-12-04: booking for /call/construction. 2026-12-06 (Eliya and
+ * Aristotle's Dec 5 meeting: "move email and phone later"), four short
+ * steps instead of one long one:
+ *   1. name, company, trade
+ *   2. the task they hate most
+ *   3. email + phone (phone required since 2026-12-05); finishing this
+ *      saves a "started" lead so a drop-off at the time pick isn't lost
+ *   4. a weekday and an on-the-hour time, at most MAX_DAYS_OUT days out. Posts to /api/call, which emails the founders and
  * the visitor. Request-then-confirm: no calendar is booked automatically.
  */
-type Phase = "details" | "pick" | "done";
+type Phase = "about" | "task" | "contact" | "pick" | "done";
+
+const STEP: Record<Exclude<Phase, "done">, { n: number; label: string; back?: Phase }> = {
+  about: { n: 1, label: "About you" },
+  task: { n: 2, label: "Your biggest time-eater", back: "about" },
+  contact: { n: 3, label: "Where to send the invite", back: "task" },
+  pick: { n: 4, label: "Pick a time", back: "contact" },
+};
 
 const field =
   "w-full rounded-xl border border-white/15 bg-[#1c2024] px-4 py-3.5 text-base text-white placeholder:text-white/40 outline-none transition focus:border-[var(--cta)] focus:ring-2 focus:ring-[var(--cta)]/30";
 const label = "mb-2 block text-sm font-semibold text-white/85";
 
 export function CallBookingForm({ headline }: { headline: string }) {
-  const [phase, setPhase] = useState<Phase>("details");
+  const [phase, setPhase] = useState<Phase>("about");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -72,15 +82,27 @@ export function CallBookingForm({ headline }: { headline: string }) {
     timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
   });
 
-  const next = (e: React.FormEvent) => {
+  const fromAbout = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return setError("Please enter your name.");
+    if (!company.trim()) return setError("Please enter your company name.");
+    if (!trade) return setError("Pick your trade.");
+    setError(null);
+    setPhase("task");
+  };
+
+  const fromTask = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!hatedTask.trim()) return setError("Tell us the task you hate most. That's where the call starts.");
+    setError(null);
+    setPhase("contact");
+  };
+
+  const fromContact = (e: React.FormEvent) => {
+    e.preventDefault();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setError("Please enter a valid email address.");
     if (!phone.trim()) return setError("Please enter your phone number.");
     if (!looksLikePhone(phone)) return setError("That phone number doesn't look right.");
-    if (!company.trim()) return setError("Please enter your company name.");
-    if (!trade) return setError("Pick your trade.");
-    if (!hatedTask.trim()) return setError("Tell us the task you hate most. That's where the call starts.");
     setError(null);
     if (savedFor.current !== email.trim().toLowerCase()) {
       savedFor.current = email.trim().toLowerCase();
@@ -137,25 +159,35 @@ export function CallBookingForm({ headline }: { headline: string }) {
     );
   }
 
+  const step = STEP[phase === "done" ? "pick" : phase];
+
   return (
     <div ref={topRef} className="scroll-mt-6">
       <div className="mb-6 flex items-center justify-between gap-4">
         <p className="text-sm font-semibold text-white/70">
-          Step {phase === "details" ? 1 : 2} of 2 · {phase === "details" ? "About you" : "Pick a time"}
+          Step {step.n} of 4 · {step.label}
         </p>
-        {phase === "pick" && (
-          <button type="button" onClick={() => setPhase("details")} className="min-h-11 text-sm font-semibold text-white/70 underline underline-offset-4 hover:text-white">
+        {step.back && (
+          <button
+            type="button"
+            onClick={() => {
+              setError(null);
+              setPhase(step.back!);
+            }}
+            className="min-h-11 text-sm font-semibold text-white/70 underline underline-offset-4 hover:text-white"
+          >
             Back
           </button>
         )}
       </div>
-      <div className="mb-7 grid grid-cols-2 gap-2" aria-hidden="true">
-        <span className="h-1.5 rounded-full bg-[var(--cta)]" />
-        <span className={`h-1.5 rounded-full ${phase === "pick" ? "bg-[var(--cta)]" : "bg-white/15"}`} />
+      <div className="mb-7 grid grid-cols-4 gap-2" aria-hidden="true">
+        {[1, 2, 3, 4].map((n) => (
+          <span key={n} className={`h-1.5 rounded-full ${n <= step.n ? "bg-[var(--cta)]" : "bg-white/15"}`} />
+        ))}
       </div>
 
-      {phase === "details" ? (
-        <form onSubmit={next} noValidate className="grid min-w-0 grid-cols-1 gap-5">
+      {phase === "about" && (
+        <form onSubmit={fromAbout} noValidate className="grid min-w-0 grid-cols-1 gap-5">
           <div className="grid gap-5 sm:grid-cols-2">
             <div>
               <label htmlFor="cb-name" className={label}>Your name</label>
@@ -164,16 +196,6 @@ export function CallBookingForm({ headline }: { headline: string }) {
             <div>
               <label htmlFor="cb-company" className={label}>Company</label>
               <input id="cb-company" className={field} value={company} onChange={(e) => setCompany(e.target.value)} autoComplete="organization" />
-            </div>
-            <div>
-              <label htmlFor="cb-email" className={label}>Email</label>
-              <input id="cb-email" type="email" inputMode="email" className={field} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
-            </div>
-            <div>
-              <label htmlFor="cb-phone" className={label}>
-                Phone
-              </label>
-              <input id="cb-phone" type="tel" inputMode="tel" required aria-required="true" className={field} value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" />
             </div>
           </div>
 
@@ -197,16 +219,47 @@ export function CallBookingForm({ headline }: { headline: string }) {
             </div>
           </fieldset>
 
+          {error && <p className="text-base font-semibold text-[#ff8a7a]" role="alert">{error}</p>}
+
+          <button type="submit" className="cta-btn w-full">
+            Next
+          </button>
+        </form>
+      )}
+
+      {phase === "task" && (
+        <form onSubmit={fromTask} noValidate className="grid min-w-0 grid-cols-1 gap-5">
           <div>
             <label htmlFor="cb-task" className={label}>What&rsquo;s the task you hate most?</label>
             <textarea
               id="cb-task"
-              rows={3}
+              rows={4}
               className={field}
               value={hatedTask}
               onChange={(e) => setHatedTask(e.target.value)}
-              placeholder="Takeoffs at night, chasing change orders, re-typing invoices..."
+              placeholder="Pricing jobs at night, chasing change orders, re-typing invoices..."
             />
+          </div>
+
+          {error && <p className="text-base font-semibold text-[#ff8a7a]" role="alert">{error}</p>}
+
+          <button type="submit" className="cta-btn w-full">
+            Next
+          </button>
+        </form>
+      )}
+
+      {phase === "contact" && (
+        <form onSubmit={fromContact} noValidate className="grid min-w-0 grid-cols-1 gap-5">
+          <div>
+            <label htmlFor="cb-email" className={label}>Email</label>
+            <input id="cb-email" type="email" inputMode="email" className={field} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+          </div>
+          <div>
+            <label htmlFor="cb-phone" className={label}>
+              Phone
+            </label>
+            <input id="cb-phone" type="tel" inputMode="tel" required aria-required="true" className={field} value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" />
           </div>
 
           {error && <p className="text-base font-semibold text-[#ff8a7a]" role="alert">{error}</p>}
@@ -215,7 +268,9 @@ export function CallBookingForm({ headline }: { headline: string }) {
             Next: pick a time
           </button>
         </form>
-      ) : (
+      )}
+
+      {phase === "pick" && (
         <div className="grid min-w-0 grid-cols-1 gap-6">
           <div className="min-w-0">
             <p className={label}>Day</p>

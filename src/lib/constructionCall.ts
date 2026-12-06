@@ -33,11 +33,12 @@ export const HEADLINES = [
 export const SUBHEAD =
   "We build custom AI systems on your company’s own data, starting where the payoff is biggest, so you can take on more work without hiring more people.";
 
-export const UNDER_CTA = "30 minutes. Both founders on the call. 5 spots a week.";
+/** 2026-12-06: the "5 spots a week" line moved to CallAvailability (fixed "3 left" + Friday countdown). */
+export const UNDER_CTA = "30 minutes. Both founders on the call.";
 
 export const PAINS = [
-  "Plan sets sitting for weeks before a bid goes out",
-  "You’re doing takeoffs and estimates at night because nobody else can",
+  "Drawings sitting for weeks before a bid goes out",
+  "You’re counting materials and pricing jobs at night because nobody else can",
   "Pricing lives in old spreadsheets and your head",
   "Invoices, change orders and follow-ups slipping through the cracks",
   "Hiring an estimator or PM costs more than you can justify right now",
@@ -45,7 +46,7 @@ export const PAINS = [
 ] as const;
 
 export const PROOF_CASE =
-  "A custom home builder’s plan-set-to-bid process went from 3.5 weeks to under 90 minutes. Hands-off. It frees up room for at least one more project a year.";
+  "A custom home builder used to spend 3.5 weeks pricing a job, from the drawings to a finished bid. Now it takes under 90 minutes, hands-off. That frees up room for at least one more project a year.";
 
 export const STATS = [
   { value: "100+", label: "engagements" },
@@ -62,7 +63,7 @@ export const OFFER_POINTS = [
   "30 minutes, with both founders",
   "Bring your 3 biggest time-eaters",
   "Leave knowing your #1 automatable problem and its estimated return",
-  "Normally $150. Free for now, capped at 5 calls a week.",
+  "Normally $150. Free for now.",
 ] as const;
 
 export const FAQ = [
@@ -74,6 +75,20 @@ export const FAQ = [
   { q: "What does a build cost?", a: "Fixed-price phases, never hourly. We scope it after the call." },
   { q: "Do I need to be \"techy\"?", a: "No. Most of our clients aren’t." },
   { q: "What if it doesn’t work?", a: "Every phase is guaranteed against the agreed spec." },
+  // 2026-12-06 (Dec 5 meeting: expand objection handling). Only restates
+  // what is already true of the call and the build; no new promises.
+  {
+    q: "I don’t have time for another project.",
+    a: "The call is 30 minutes, and the only prep is your 3 biggest time-eaters. If you go ahead, we do the building. Your part is showing us how the work runs today.",
+  },
+  {
+    q: "We already use ChatGPT or Claude.",
+    a: "Good, most of the owners we talk to do. The gap is usually that it isn’t connected to your jobs, pricing and paperwork, so someone still copies, pastes and checks everything. The call finds where that costs you the most.",
+  },
+  {
+    q: "Is this a sales call?",
+    a: "Partly, and we’ll be upfront about it. If we find something worth building, we’ll tell you how we’d do it. Either way you leave knowing your #1 problem and what it’s worth.",
+  },
 ] as const;
 
 /** Trade dropdown from the brief; feeds the lead so we can see which segment converts. */
