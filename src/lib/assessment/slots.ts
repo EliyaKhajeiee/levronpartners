@@ -41,7 +41,7 @@ function isWeekendInBusinessTz(date: Date): boolean {
 }
 
 /** Tomorrow through +21 days, weekdays only, as midday UTC anchors (avoids DST edge cases at midnight). */
-/** `includeWeekends`: the /call/construction picker books weekends too (2026-12-06); the assessment doesn't. */
+/** `includeWeekends` is off everywhere today (weekends were tried on /call/construction 2026-12-06, then dropped). */
 export function getAvailableDates(includeWeekends = false): Date[] {
   const dates: Date[] = [];
   const now = new Date();

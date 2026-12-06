@@ -14,13 +14,14 @@ import { looksLikePhone } from "@/lib/constructionCall";
  *   2. the task they hate most
  *   3. email + phone (phone required since 2026-12-05); finishing this
  *      saves a "started" lead so a drop-off at the time pick isn't lost
- *   4. a day and an on-the-hour time, at most MAX_DAYS_OUT days out. Posts to /api/call, which emails the founders and
+ *   4. a weekday and an on-the-hour time, at most MAX_DAYS_OUT days out. Posts to /api/call, which emails the founders and
  * the visitor. Request-then-confirm: no calendar is booked automatically.
  */
 type Phase = "about" | "task" | "contact" | "pick" | "done";
 
 /**
- * 2026-12-06 (Eliya): weekends are bookable; Wednesdays from 2pm Eastern
+ * 2026-12-06 (Eliya): weekdays only (weekends were opened, then "no
+ * weekends" the same day); Wednesdays from 2pm Eastern
  * are not (2pm ET also covers 2pm Pacific). Same rule as the levronlabs.com
  * /call pages. (Those also hide busy times from the founders' Google
  * Calendars; this repo has no calendar connection yet.)
@@ -63,7 +64,7 @@ export function CallBookingForm({ headline }: { headline: string }) {
 
   const days = useMemo(() => {
     const limit = now + MAX_DAYS_OUT * 86_400_000;
-    return getAvailableDates(true).filter((d) => d.getTime() <= limit);
+    return getAvailableDates().filter((d) => d.getTime() <= limit);
   }, [now]);
   const [dayIdx, setDayIdx] = useState(0);
   const slots = useMemo<TimeSlot[]>(

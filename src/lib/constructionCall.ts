@@ -94,7 +94,7 @@ export const FAQ = [
 /** Trade dropdown from the brief; feeds the lead so we can see which segment converts. */
 export const TRADES = ["General contractor", "Civil / excavation", "Custom builder / design-build", "Other"] as const;
 
-/** Days ahead a call can be booked (weekends included since 2026-12-06). */
+/** Days ahead a call can be booked (weekdays only). */
 export const MAX_DAYS_OUT = 7;
 
 /**
