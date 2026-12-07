@@ -5,6 +5,19 @@ import { getAvailableDates, generateSlotsForDate, type TimeSlot } from "@/lib/as
 import { MAX_DAYS_OUT, TRADES } from "@/lib/constructionCall";
 import { readUtm, trackMeta } from "@/lib/metaPixel";
 import { looksLikePhone } from "@/lib/constructionCall";
+import { SpotHold, useSpotHold } from "@/components/call/SpotHold";
+
+/** 2026-12-07 (Eliya): the phone box formats as you type, (555) 555-5555, max 10 digits. */
+function formatUsPhone(raw: string): string {
+  // US numbers never start with 1 or 0, so a leading 1 is the country code
+  // ("+1 949...", "1-949...") and is dropped, even mid-typing.
+  let d = raw.replace(/\D/g, "").replace(/^[10]+/, "");
+  d = d.slice(0, 10);
+  if (d.length === 0) return "";
+  if (d.length <= 3) return `(${d}`;
+  if (d.length <= 6) return `(${d.slice(0, 3)}) ${d.slice(3)}`;
+  return `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`;
+}
 
 /**
  * 2026-12-04: booking for /call/construction. 2026-12-06 (Eliya and
@@ -27,6 +40,24 @@ type Phase = "about" | "task" | "contact" | "pick" | "done";
  * Calendars; this repo has no calendar connection yet.)
  */
 const ET_PARTS = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", hourCycle: "h23" });
+/**
+ * One-off blocks, Eastern time (2026-12-07, Eliya: "Monday of next week,
+ * block out 12:30 and onward"). A slot is hidden if any part of it falls
+ * after `from` on that date. Remove entries once the date has passed.
+ */
+const DATE_BLOCKS: { date: string; from: string }[] = [{ date: "2026-12-14", from: "12:30" }];
+const ET_DAY = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" });
+const ET_HM = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "numeric", hourCycle: "h23" });
+function blockedByDate(start: Date): boolean {
+  const day = ET_DAY.format(start);
+  const block = DATE_BLOCKS.find((b) => b.date === day);
+  if (!block) return false;
+  const [h, m] = ET_HM.format(start).split(":").map(Number);
+  const [bh, bm] = block.from.split(":").map(Number);
+  // slot runs 30 minutes; hide it if it ends after the block starts
+  return h * 60 + m + 30 > bh * 60 + bm;
+}
+
 function blockedByRule(iso: string): boolean {
   const parts = Object.fromEntries(ET_PARTS.formatToParts(new Date(iso)).map((p) => [p.type, p.value]));
   return parts.weekday === "Wed" && Number(parts.hour) >= 14;
@@ -48,6 +79,9 @@ export function CallBookingForm({ headline }: { headline: string }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const { endsAt: holdEndsAt, start: startHold } = useSpotHold();
+  // Which contact field an error is about, so it shows under that field.
+  const [errField, setErrField] = useState<"email" | "phone" | null>(null);
   const [company, setCompany] = useState("");
   const [trade, setTrade] = useState("");
   const [hatedTask, setHatedTask] = useState("");
@@ -68,7 +102,7 @@ export function CallBookingForm({ headline }: { headline: string }) {
   }, [now]);
   const [dayIdx, setDayIdx] = useState(0);
   const slots = useMemo<TimeSlot[]>(
-    () => (days[dayIdx] ? generateSlotsForDate(days[dayIdx]).filter((s) => new Date(s.iso).getUTCMinutes() === 0 && !blockedByRule(s.iso)) : []),
+    () => (days[dayIdx] ? generateSlotsForDate(days[dayIdx]).filter((s) => new Date(s.iso).getUTCMinutes() === 0 && !blockedByRule(s.iso) && !blockedByDate(new Date(s.iso))) : []),
     [days, dayIdx],
   );
   const [slot, setSlot] = useState<TimeSlot | null>(null);
@@ -113,10 +147,17 @@ export function CallBookingForm({ headline }: { headline: string }) {
 
   const fromContact = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setError("Please enter a valid email address.");
-    if (!phone.trim()) return setError("Please enter your phone number.");
-    if (!looksLikePhone(phone)) return setError("That phone number doesn't look right.");
+    const fail = (f: "email" | "phone", msg: string) => {
+      setErrField(f);
+      setError(msg);
+    };
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return fail("email", "That email doesn't look right.");
+    const digits = phone.replace(/\D/g, "");
+    if (!digits) return fail("phone", "Please enter your phone number.");
+    if (digits.length !== 10) return fail("phone", "Enter a 10-digit phone number.");
+    if (!looksLikePhone(phone)) return fail("phone", "That phone number doesn't look real.");
     setError(null);
+    setErrField(null);
     if (savedFor.current !== email.trim().toLowerCase()) {
       savedFor.current = email.trim().toLowerCase();
       fetch("/api/call", {
@@ -176,6 +217,7 @@ export function CallBookingForm({ headline }: { headline: string }) {
 
   return (
     <div ref={topRef} className="scroll-mt-6">
+      {phase !== "done" && <SpotHold endsAt={holdEndsAt} />}
       <div className="mb-6 flex items-center justify-between gap-4">
         {/* 2026-12-06 (Eliya): no "Step 2 of 4" and no segmented bar. */}
         <p className="text-lg font-bold text-white">{step.label}</p>
@@ -198,7 +240,18 @@ export function CallBookingForm({ headline }: { headline: string }) {
           <div className="grid gap-5 sm:grid-cols-2">
             <div>
               <label htmlFor="cb-name" className={label}>Your name</label>
-              <input id="cb-name" className={field} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
+              <input
+                id="cb-name"
+                className={field}
+                value={name}
+                onFocus={startHold}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  startHold();
+                  setError(null);
+                }}
+                autoComplete="name"
+              />
             </div>
             <div>
               <label htmlFor="cb-company" className={label}>Company</label>
@@ -218,7 +271,10 @@ export function CallBookingForm({ headline }: { headline: string }) {
                       on ? "border-[var(--cta)] bg-[var(--cta)]/10 text-white" : "border-white/15 bg-[#1c2024] text-white/80 hover:border-white/30"
                     }`}
                   >
-                    <input type="radio" name="trade" value={t} checked={on} onChange={() => setTrade(t)} className="sr-only" />
+                    <input type="radio" name="trade" value={t} checked={on} onChange={() => {
+                        setTrade(t);
+                        startHold();
+                      }} className="sr-only" />
                     {t}
                   </label>
                 );
@@ -260,16 +316,49 @@ export function CallBookingForm({ headline }: { headline: string }) {
         <form onSubmit={fromContact} noValidate className="grid min-w-0 grid-cols-1 gap-5">
           <div>
             <label htmlFor="cb-email" className={label}>Email</label>
-            <input id="cb-email" type="email" inputMode="email" className={field} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+            <input
+              id="cb-email"
+              type="email"
+              inputMode="email"
+              className={field}
+              style={errField === "email" ? { borderColor: "#ff8a7a" } : undefined}
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                setError(null);
+                setErrField(null);
+              }}
+              aria-invalid={errField === "email"}
+              autoComplete="email"
+            />
+            {errField === "email" && <p className="mt-2 text-base font-semibold text-[#ff8a7a]" role="alert">{error}</p>}
           </div>
           <div>
             <label htmlFor="cb-phone" className={label}>
               Phone
             </label>
-            <input id="cb-phone" type="tel" inputMode="tel" required aria-required="true" className={field} value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" />
+            <input
+              id="cb-phone"
+              type="tel"
+              inputMode="tel"
+              required
+              aria-required="true"
+              placeholder="(555) 555-5555"
+              className={field}
+              style={errField === "phone" ? { borderColor: "#ff8a7a" } : undefined}
+              value={phone}
+              onChange={(e) => {
+                setPhone(formatUsPhone(e.target.value));
+                setError(null);
+                setErrField(null);
+              }}
+              aria-invalid={errField === "phone"}
+              autoComplete="tel"
+            />
+            {errField === "phone" && <p className="mt-2 text-base font-semibold text-[#ff8a7a]" role="alert">{error}</p>}
           </div>
 
-          {error && <p className="text-base font-semibold text-[#ff8a7a]" role="alert">{error}</p>}
+          {error && !errField && <p className="text-base font-semibold text-[#ff8a7a]" role="alert">{error}</p>}
 
           <button type="submit" className="cta-btn w-full">
             Next: pick a time
