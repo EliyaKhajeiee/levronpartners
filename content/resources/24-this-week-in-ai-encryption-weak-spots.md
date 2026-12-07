@@ -1,9 +1,9 @@
 ---
-title: "This Week in AI for Contractors and Home Services: AI Found Weak Spots in the Math That Protects the Internet"
-seoTitle: "This Week in AI: AI Found Weak Spots in Encryption"
+title: "Last Week in AI for Contractors and Home Services: AI Found Weak Spots in the Math That Protects the Internet"
+seoTitle: "Last Week in AI: AI Found Weak Spots in Encryption"
 metaDescription: "Nov 30–Dec 6 for contractors: AI found encryption weak spots, shoppers came from AI tools, ChatGPT assistants reached Plus, and Anthropic slowed its next model."
 slug: "this-week-in-ai-encryption-weak-spots"
-category: "This Week in AI"
+category: "Last Week in AI"
 contentType: "guide"
 tags:
   - AI for contractors
