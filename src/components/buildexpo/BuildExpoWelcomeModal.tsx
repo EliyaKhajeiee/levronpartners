@@ -10,10 +10,10 @@ import { consumeWelcomeVideo, welcomeAssessmentHref } from "@/lib/buildExpo";
 const SHOW_DELAY_MS = 0;
 
 /** Never interrupt the assessment, or the page that already is the demo. */
-const SKIP_PREFIXES = ["/assessment", "/api", "/estimationdemo"];
+const SKIP_PREFIXES = ["/assessment", "/api", "/estimationdemo", "/trades-demo"];
 
-/** The 5-minute video: one real job, plans to a priced estimate (same file as levronlabs.com). */
-const VIDEO = { src: "/buildexpo/video.mp4", poster: "/buildexpo/poster.jpg", length: "5 min" };
+/** The pre-construction demo (2:12, with voiceover, 2026-12-08): one house, plans to a priced estimate. Same file as /estimationdemo and levronlabs.com. */
+const VIDEO = { src: "/demo/precon-demo.mp4", poster: "/demo/precon-poster.jpg", length: "2 min" };
 
 /**
  * Welcome video popup for every visitor, the moment they land, once per visit
