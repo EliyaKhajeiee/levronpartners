@@ -44,6 +44,10 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${body.variable} h-full antialiased`}>
       <head>
+        <meta
+          name="business-profile-verification"
+          content="27fRh3Ml2dWBpcSeVnemE3Fn9xdfSaiI8DUabrWC1jA"
+        />
         <script
           id="vtag-ai-js"
           async
