@@ -8,7 +8,12 @@ import { ContactCta } from "@/components/ContactCta";
 import { IndustryBreadcrumb } from "@/components/IndustryBreadcrumb";
 import { ResourceCard } from "@/components/ResourceCard";
 import { JsonLd } from "@/components/JsonLd";
-import { resources, resourceBySlug, formatResourceDate } from "@/lib/resources";
+import {
+  RESOURCE_BRAND_COVER,
+  resources,
+  resourceBySlug,
+  formatResourceDate,
+} from "@/lib/resources";
 import { articleSchema, breadcrumbSchema } from "@/lib/schema";
 import { site } from "@/lib/site";
 
@@ -28,9 +33,7 @@ export async function generateMetadata({
   if (!r) return {};
 
   const url = `/resources/${r.slug}`;
-  const images = r.coverImage
-    ? [{ url: r.coverImage, alt: r.title }]
-    : undefined;
+  const images = [{ url: RESOURCE_BRAND_COVER, alt: r.title }];
 
   return {
     title: r.seoTitle,
@@ -44,13 +47,13 @@ export async function generateMetadata({
       url,
       publishedTime: r.date,
       authors: [r.author],
-      ...(images && { images }),
+      images,
     },
     twitter: {
       card: "summary_large_image",
       title: r.seoTitle,
       description: r.metaDescription,
-      ...(images && { images: [r.coverImage!] }),
+      images: [RESOURCE_BRAND_COVER],
     },
   };
 }
@@ -75,7 +78,7 @@ export default async function ResourcePage({
           description: r.metaDescription,
           url: `/resources/${r.slug}`,
           datePublished: r.date,
-          image: r.coverImage,
+          image: RESOURCE_BRAND_COVER,
         })}
       />
       <JsonLd
@@ -123,13 +126,13 @@ export default async function ResourcePage({
               <span>{site.name}</span>
             </div>
 
-            {r.coverImage && (
+            {r.storyImage && (
               <figure
                 data-rise
                 className="border-line relative mt-12 aspect-[16/9] overflow-hidden rounded-[1.25rem] border"
               >
                 <Image
-                  src={r.coverImage}
+                  src={r.storyImage}
                   alt={r.title}
                   fill
                   priority

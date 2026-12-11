@@ -38,5 +38,13 @@ link URL"; Eliya: "update that demo video all places it is shown"):
   `twitter-image.jpg` (the video's outcome card) and openGraph title, so a
   texted link no longer shows the homepage preview.
 
+## Resources cards
+
+Every resources card, Open Graph image, and Article JSON-LD image uses one shared cover: `public/images/levron-resources-cover.jpg`. Title and excerpt sit on a frosted glass band across the bottom, with the Levron Partners lockup (the site mark plus "LEVRON PARTNERS") above the headline. The featured slot is the newest article by date. A frontmatter `featured` flag does not pin an older post.
+
+Story illustrations from frontmatter `coverImage` stay on the article page only (`storyImage`). Do not put them back on the cards or the social preview.
+
+Do not "fix" this back to unique hero covers, white text-under-image cards, or a hardcoded featured flag.
+
 .
 .

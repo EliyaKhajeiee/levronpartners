@@ -5,12 +5,10 @@ import { ContactCta } from "@/components/ContactCta";
 import { ResourceCard } from "@/components/ResourceCard";
 import { FeaturedResourceCard } from "@/components/FeaturedResourceCard";
 import { JsonLd } from "@/components/JsonLd";
-import { resources } from "@/lib/resources";
+import { pickFeaturedResource, resources } from "@/lib/resources";
 import { breadcrumbSchema } from "@/lib/schema";
 
-// Newest first already, so falling back to `resources[0]` when nothing is
-// explicitly flagged still promotes the most recent post.
-const featured = resources.find((r) => r.featured) ?? resources[0];
+const featured = pickFeaturedResource(resources);
 const rest = resources.filter((r) => r.slug !== featured?.slug);
 
 export const metadata: Metadata = {

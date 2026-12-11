@@ -1,13 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Resource } from "@/lib/resources";
-import { formatResourceDate } from "@/lib/resources";
+import { RESOURCE_BRAND_COVER, formatResourceDate } from "@/lib/resources";
+import { ResourceBrandLockup } from "./ResourceBrandLockup";
 
 /**
- * One article in the Resources grid — the same shape as the Labs library:
- * cover on top when the post has one, then the type, title, excerpt, and
- * the date. Posts without a cover stay text-only rather than showing an
- * empty frame.
+ * Substack-style resource card: the shared brand cover fills the card,
+ * and the title and excerpt sit on a frosted glass band over the bottom.
  */
 export function ResourceCard({
   resource,
@@ -16,40 +15,59 @@ export function ResourceCard({
   resource: Resource;
   delayMs?: number;
 }) {
+  const cover = resource.coverImage || RESOURCE_BRAND_COVER;
+
   return (
     <Link
       href={`/resources/${resource.slug}`}
       data-fade
       style={{ "--group-delay": `${delayMs}ms` } as React.CSSProperties}
-      className="group border-line flex h-full flex-col overflow-hidden rounded-[1.25rem] border bg-white/45"
+      className="group block h-full"
     >
-      {resource.coverImage && (
-        <div className="relative aspect-[16/9] w-full overflow-hidden bg-white/40">
-          <Image
-            src={resource.coverImage}
-            alt=""
-            fill
-            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-            className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-          />
-        </div>
-      )}
+      <article className="border-line relative flex h-full min-h-[22rem] flex-col overflow-hidden rounded-2xl border shadow-[0_8px_28px_-18px_rgba(31,36,40,0.35)] transition-all duration-300 hover:shadow-[0_16px_40px_-16px_rgba(31,36,40,0.3)] sm:min-h-[24rem]">
+        <Image
+          src={cover}
+          alt=""
+          fill
+          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+          className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+        />
 
-      <div className="flex flex-1 flex-col p-6">
-        <p className="label">
-          {resource.contentType === "case-study" ? "Case Study" : "Guide"}
-        </p>
-        <h3 className="display-md mt-4 text-[clamp(1.125rem,1.6vw,1.375rem)] leading-[1.2]">
-          {resource.title}
-        </h3>
-        <p className="text-muted mt-3 line-clamp-3 flex-1 text-[0.9375rem] leading-[1.6]">
-          {resource.dek}
-        </p>
-        <div className="text-muted border-line mt-5 flex items-center justify-between gap-3 border-t pt-4 text-[0.8125rem]">
-          <span>{resource.readingTime} read</span>
-          <time dateTime={resource.date}>{formatResourceDate(resource.date)}</time>
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-[65%]"
+          style={{
+            background:
+              "linear-gradient(to top, rgba(18, 22, 28, 0.5) 0%, rgba(18, 22, 28, 0.18) 50%, transparent 100%)",
+          }}
+          aria-hidden
+        />
+
+        <div
+          className="relative z-10 mt-auto w-full border-t border-white/10 bg-white/[0.07] px-4 pt-6 pb-4 sm:px-5 sm:pt-7 sm:pb-5"
+          style={{
+            WebkitBackdropFilter: "blur(18px) saturate(1.3)",
+            backdropFilter: "blur(18px) saturate(1.3)",
+          }}
+        >
+          <div className="mb-2.5">
+            <ResourceBrandLockup />
+          </div>
+          <h3 className="mb-1.5 text-base leading-snug font-semibold text-white sm:text-[1.05rem]">
+            {resource.title}
+          </h3>
+          <p className="mb-3 line-clamp-2 text-sm leading-relaxed text-white/70">
+            {resource.dek}
+          </p>
+          <div className="flex items-center justify-between gap-3 border-t border-white/10 pt-2.5 text-[11px] text-white/55">
+            <span className="min-w-0 truncate">
+              {resource.contentType === "case-study" ? "Case Study" : "Guide"}
+              <span className="text-white/25"> · </span>
+              {resource.readingTime} read
+            </span>
+            <time dateTime={resource.date}>{formatResourceDate(resource.date)}</time>
+          </div>
         </div>
-      </div>
+      </article>
     </Link>
   );
 }

@@ -15,6 +15,12 @@ import { marked } from "marked";
 
 const CONTENT_DIR = path.join(process.cwd(), "content", "resources");
 
+/**
+ * Shared brand cover for every resources card, Open Graph image, and
+ * Article JSON-LD image. Story illustrations stay on the article page.
+ */
+export const RESOURCE_BRAND_COVER = "/images/levron-resources-cover.jpg";
+
 export type ResourceContentType = "guide" | "case-study";
 
 export type Resource = {
@@ -35,14 +41,13 @@ export type Resource = {
   dek: string;
   /** Rendered HTML body (everything after the dek), for `.resource-prose`. */
   html: string;
-  /** Pulled out into its own card at the top of `/resources`. At most one
-   *  post should carry this at a time — set it in that post's frontmatter. */
+  /** Ignored for the featured slot. Newest by date wins. Kept so older
+   *  frontmatter still parses. */
   featured: boolean;
-  /** Public path used as the card preview, the image on the article, and
-   *  the Open Graph image. Keep these under `/images`, not `/resources` —
-   *  that URL is the article route, so a file there never gets served.
-   *  Omit and the card is text-only. */
-  coverImage?: string;
+  /** Always `RESOURCE_BRAND_COVER`. Cards, Open Graph, and JSON-LD read this. */
+  coverImage: string;
+  /** Story illustration from frontmatter `coverImage`. Article page only. */
+  storyImage?: string;
 };
 
 function loadResource(filename: string): Resource {
@@ -63,16 +68,31 @@ function loadResource(filename: string): Resource {
     dek: data.dek as string,
     html: marked.parse(content, { async: false }) as string,
     featured: Boolean(data.featured),
-    coverImage: (data.coverImage as string | undefined) || undefined,
+    coverImage: RESOURCE_BRAND_COVER,
+    storyImage: (data.coverImage as string | undefined) || undefined,
   };
 }
 
+/** Newest first. Same-day posts break the tie by reverse slug. */
+export function sortResourcesByDate(list: Resource[]): Resource[] {
+  return [...list].sort((a, b) => {
+    if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+    return b.slug.localeCompare(a.slug);
+  });
+}
+
+/** The featured slot is always the newest article. Frontmatter `featured` is ignored. */
+export function pickFeaturedResource(list: Resource[]): Resource | undefined {
+  return sortResourcesByDate(list)[0];
+}
+
 /** Sorted newest-first — the order the index page and sitemap both use. */
-export const resources: Resource[] = fs
-  .readdirSync(CONTENT_DIR)
-  .filter((f) => f.endsWith(".md"))
-  .map(loadResource)
-  .sort((a, b) => (a.date < b.date ? 1 : -1));
+export const resources: Resource[] = sortResourcesByDate(
+  fs
+    .readdirSync(CONTENT_DIR)
+    .filter((f) => f.endsWith(".md"))
+    .map(loadResource),
+);
 
 export function resourceBySlug(slug: string): Resource | undefined {
   return resources.find((r) => r.slug === slug);
