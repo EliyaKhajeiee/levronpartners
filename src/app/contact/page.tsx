@@ -43,17 +43,53 @@ export default function ContactPage() {
       <Reveal />
 
       <main id="top" className="flex-1">
-        <section className="px-6 pt-[22vh] pb-[8vh] md:px-10 md:pt-[26vh]">
+        <section
+          id="form"
+          className="scroll-mt-24 px-6 pt-28 pb-16 md:scroll-mt-28 md:px-10 md:pt-32 md:pb-24"
+        >
+          <div className="mx-auto grid max-w-[1500px] gap-10 md:grid-cols-12">
+            <div className="md:col-span-4">
+              <p data-fade className="label mb-4">
+                Get in touch
+              </p>
+              <h1
+                data-split
+                className="display-md max-w-[16ch] text-[clamp(1.5rem,2.6vw,2.25rem)]"
+              >
+                <Split text="Tell us about your operation." />
+              </h1>
+              <p
+                data-fade
+                style={{ "--group-delay": "160ms" } as React.CSSProperties}
+                className="text-muted mt-5 max-w-[36ch] text-[0.9375rem] leading-[1.65]"
+              >
+                Share your email and company. We&rsquo;ll follow up to
+                schedule a structured diagnostic of how your business
+                actually runs.
+              </p>
+            </div>
+
+            <div
+              data-fade
+              style={{ "--group-delay": "220ms" } as React.CSSProperties}
+              className="md:col-span-6 md:col-start-6"
+            >
+              <LeadForm />
+            </div>
+          </div>
+        </section>
+
+        <section className="border-line border-t px-6 py-[10vh] md:px-10">
           <div className="mx-auto max-w-[1500px]">
             <p data-fade className="label mb-8">
               Contact
             </p>
-            <h1
+            <h2
               data-split
               className="display optical max-w-[13ch] text-[clamp(2.5rem,7.4vw,6.5rem)]"
             >
               <Split text="Let’s find the hours." />
-            </h1>
+            </h2>
 
             <p
               data-fade
@@ -129,38 +165,6 @@ export default function ContactPage() {
           </div>
         </section>
 
-        <section id="form" className="border-line border-t px-6 py-[14vh] md:px-10">
-          <div className="mx-auto grid max-w-[1500px] gap-10 md:grid-cols-12">
-            <div className="md:col-span-4">
-              <p data-fade className="label mb-4">
-                Get in touch
-              </p>
-              <h2
-                data-split
-                className="display-md max-w-[16ch] text-[clamp(1.5rem,2.6vw,2.25rem)]"
-              >
-                <Split text="Tell us about your operation." />
-              </h2>
-              <p
-                data-fade
-                style={{ "--group-delay": "160ms" } as React.CSSProperties}
-                className="text-muted mt-5 max-w-[36ch] text-[0.9375rem] leading-[1.65]"
-              >
-                Share your email and company. We&rsquo;ll follow up to
-                schedule a structured diagnostic of how your business
-                actually runs.
-              </p>
-            </div>
-
-            <div
-              data-fade
-              style={{ "--group-delay": "220ms" } as React.CSSProperties}
-              className="md:col-span-6 md:col-start-6"
-            >
-              <LeadForm />
-            </div>
-          </div>
-        </section>
       </main>
     </>
   );
