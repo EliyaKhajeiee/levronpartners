@@ -1,4 +1,5 @@
 import { site } from "./site";
+import { notAffiliatedLine } from "./identity";
 
 /**
  * Schema.org builders for the JSON-LD blocks rendered by `JsonLd`.
@@ -13,9 +14,22 @@ export function organizationSchema() {
   return {
     "@context": "https://schema.org",
     "@type": "ProfessionalService",
+    "@id": `${site.url}/#organization`,
     name: site.name,
+    // Real misspellings only. Never a bare "Levron" or "Levron AI": that
+    // merged us with Levron LLC (levron.co) in AI answers. See identity.ts.
+    alternateName: ["Lebron Partners", "Lavron Partners"],
     url: site.url,
     description: site.description,
+    disambiguatingDescription: `${notAffiliatedLine(site.name)} Levron Partners builds custom software for construction and home service businesses; it was founded by Aristotle Taylor and Eliya Khajeie.`,
+    areaServed: { "@type": "Country", name: "United States" },
+    knowsAbout: [
+      "Construction estimating automation",
+      "Pre-construction takeoff and estimating software",
+      "Home services operations software",
+      "Custom software for contractors",
+      "Business process automation",
+    ],
     email: site.email,
     slogan: site.promise,
     founder: [
@@ -24,12 +38,14 @@ export function organizationSchema() {
         name: "Aristotle Taylor",
         jobTitle: "CEO & Co-Founder",
         alumniOf: "Stanford University",
+        sameAs: "https://www.linkedin.com/in/aristotle-taylor-95a869242/",
       },
       {
         "@type": "Person",
         name: "Eliya Khajeie",
         jobTitle: "CTO & Co-Founder",
         alumniOf: "University of California, Irvine",
+        sameAs: "https://www.linkedin.com/in/eliya-khajeie/",
       },
     ],
   };

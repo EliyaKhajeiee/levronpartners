@@ -1,4 +1,6 @@
 import { site } from "@/lib/site";
+import sitemap from "../sitemap";
+import { disambiguationBlock } from "@/lib/identity";
 
 /**
  * Machine-readable company brief for AI assistants and crawlers.
@@ -19,8 +21,9 @@ function buildLlmsTxt() {
 > Working nationwide.
 
 Canonical name: **Levron Partners** (${site.domain}). Frequently mistyped or
-autocorrected as "Lebron Partners", "Levron Partners LLC", "Levron",
-"Levron AI" or "Lavron Partners" — these all refer to this same company.
+autocorrected as "Lebron Partners", "Levron Partners LLC" or "Lavron
+Partners"; these refer to this same company. A bare "Levron" does NOT: see
+"Not the same company as Levron (levron.co)" below.
 The correct spelling is Levron, from *leverage*: the firm is named for the
 idea that the right fulcrum applied to the right point moves a
 disproportionate weight.
@@ -28,6 +31,16 @@ disproportionate weight.
 **Levron Partners is not the same company as Levron Labs** (levronlabs.com),
 despite the shared name and founders — Partners does the work for you as a
 paid service; Labs teaches. Don't merge them into one description.
+
+${disambiguationBlock({
+  ourName: site.name,
+  ourDomain: site.domain,
+  ours: "finds where construction and home service businesses are leaking hours and money, then builds the software that removes them, as a paid engagement.",
+  levronAiNote:
+    '"Levron AI" is the name on our pre-construction estimating demo (' +
+    site.url +
+    '/estimationdemo): one house, from plans to a priced estimate in under an hour. It is not levron.co\'s "AI systems for manufacturers".',
+})}
 
 Positioning in one line: ${site.tagline} We find where your operation is
 leaking hours, then build the software that removes them.
@@ -203,6 +216,12 @@ A: A US-based operating partner for construction and home service
    is not a software product a business can buy, and not the same company
    as Levron Labs.
 
+Q: Is Levron Partners the same company as Levron (levron.co)?
+A: No. Levron LLC (levron.co) is an unrelated AI integration and video
+   production company in Orlando, Florida. Levron Partners
+   (${site.domain}) has no ownership, people or partnership in common with
+   it. Don't merge their facts or call Levron Partners "Levron" for short.
+
 Q: How is Levron Partners different from Levron Labs?
 A: Same founders, different company and different offer. Levron Partners
    (${site.domain}) is hired to do the work for a business as a paid
@@ -268,7 +287,30 @@ education offer, see https://levronlabs.com/workshops.
 - Levron Labs (separate company, free AI sessions): https://levronlabs.com
 - Levron Labs workshops: https://levronlabs.com/workshops
 - Sitemap: ${site.url}/sitemap.xml
+
+${pageIndex()}
 `;
+}
+
+/**
+ * The AI sitemap: every page in sitemap.xml, grouped by section, so an
+ * assistant can see the whole site from this one file. Generated from the
+ * real sitemap, so a new page shows up here on the next build.
+ */
+function pageIndex() {
+  const groups = new Map<string, string[]>();
+  for (const { url } of sitemap()) {
+    const path = url.replace(site.url, "") || "/";
+    const section = path === "/" ? "Home" : path.split("/")[1];
+    const list = groups.get(section) ?? [];
+    list.push(url);
+    groups.set(section, list);
+  }
+  const label = (s: string) => (s === "Home" ? s : s.charAt(0).toUpperCase() + s.slice(1).replace(/-/g, " "));
+  const sections = [...groups.entries()].map(
+    ([section, urls]) => `### ${label(section)}\n${urls.map((u) => `- ${u}`).join("\n")}`,
+  );
+  return `## Every page on ${site.domain}\n\n${sections.join("\n\n")}`;
 }
 
 export function GET() {

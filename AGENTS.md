@@ -12,6 +12,23 @@ This version has breaking changes — APIs, conventions, and file structure may 
 > wait for a clear yes, then send. (An email to Aristotle was sent without
 > showing him the draft first; this rule exists because of that.)
 
+**Not levron.co + AI sitemap, 2026-12-12** (Eliya: "MAKE SURE WE ARE NOT
+THE SAME BUSINESS AS LEVRON.CO... make sure that when it reads something like
+Gemini knows"). Levron LLC (levron.co) is an unrelated AI integration and
+video production company in Orlando, Florida (director Tim Jinar).
+- **Never list a bare "Levron", "Levron LLC" or "Levron AI" as one of our
+  alternate names** (JSON-LD `alternateName`, llms.txt aliases). Both sites
+  did, which told models we were levron.co. Real misspellings only now.
+- `src/lib/identity.ts` (same file in both repos) holds the facts about
+  levron.co and two other unrelated Levrons, plus `notAffiliatedLine()` and
+  `disambiguationBlock()`. Used by: /llms.txt ("Not the same company as
+  Levron (levron.co)" section + an FAQ answer), Organization JSON-LD
+  (`disambiguatingDescription`, `@id`), and a visible one-line footer note
+  on every page (Labs: main footer + /call pages).
+- /llms.txt ends with "Every page on <domain>", generated from sitemap(),
+  so it is a full AI sitemap that updates itself.
+- Labs llms.txt still never names Levron Partners (2026-09-19 rule).
+
 **Pre-construction demo video + demo page facelift, 2026-12-08/09** (Aristotle:
 "a facelift on these pages and adding the new video, and not changing the
 link URL"; Eliya: "update that demo video all places it is shown"):

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { site } from "@/lib/site";
 import { industries } from "@/lib/industries";
 import { Wordmark } from "./Wordmark";
+import { notAffiliatedLine } from "@/lib/identity";
 
 const links = [
   { href: "/work", label: "Work" },
@@ -91,6 +92,8 @@ export function Footer() {
             </span>
           </div>
         </div>
+        {/* Visible on every page so Google and Gemini read it as page text, not just metadata. See identity.ts. */}
+        <p className="text-paper/45 mt-6 text-[0.75rem]">{notAffiliatedLine(site.name)}</p>
       </div>
     </footer>
   );
