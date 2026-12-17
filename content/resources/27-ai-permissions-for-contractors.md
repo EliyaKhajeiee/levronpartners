@@ -28,6 +28,8 @@ Meanwhile, the tools keep getting more reach. ChatGPT's dots now watch your inbo
 
 So give it a job description. One page, three lists.
 
+![A clipboard on a blueprint, split into three columns: a green check, a gold question mark, and a red lock, with a hand writing the last line.](/images/ai-permissions-rule-sheet.jpg)
+
 ## Step 1: List what it can reach
 
 Open your AI tool's settings and find the connected apps. Write down every one: email, calendar, Google Drive, your scheduling or estimating software, anything else.
